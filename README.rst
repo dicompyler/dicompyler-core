@@ -9,6 +9,7 @@ package includes:
 -  ``dicomparser``: parse DICOM objects in an easy-to-use manner
 -  ``dvh``: Pythonic access to dose volume histogram (DVH) data
 -  ``dvhcalc``: Independent DVH calculation using DICOM RT Dose & RT Structure Set
+-  ``dvh_dataframe``: Optional pandas MultiIndex export of existing DVHs
 -  ``dose``: Pythonic access to RT Dose data including dose summation
 
 Other information
@@ -30,6 +31,7 @@ Dependencies
    -  `Shapely <https://github.com/Toblerity/Shapely>`__ (for structure volume calculation)
    -  `scikit-image <http://scikit-image.org/>`__ (for DVH interpolation)
    -  `scipy <https://scipy.org/>`__ (for dose grid summation using interpolation)
+   -  `pandas <https://pandas.pydata.org/>`__ (for DVH DataFrame export)
 
 Basic Usage
 ------------

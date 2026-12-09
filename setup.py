@@ -40,7 +40,8 @@ setup(
         'image': ["pillow>=1.0"],
         'dvhinterpolation': ["scikit-image"],
         'volume': ["shapely>=1.6"],
-        'doseinterpolation': ["scipy"]
+        'doseinterpolation': ["scipy"],
+        'dataframe': ["pandas>=1.5"]
     },
     license="BSD License",
     zip_safe=False,
