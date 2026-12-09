@@ -106,3 +106,65 @@ Dose grids can be summed and scaled using the :mod:`dicompylercore.dose` module:
     dose_diff_direct = grid_1.dose_grid - grid_2.dose_grid
     dose_diff_interp = grid_1.dose_grid - grid_1.interp_entire_grid(grid_2)
 
+
+Exporting existing DVHs as a table
+----------------------------------
+
+Install the optional dependency with
+``pip install 'dicompyler-core[dataframe]'``. A mapping of caller-supplied
+sample and structure identifiers to DVH objects can be exported without
+changing the stored counts or bin boundaries:
+
+.. code-block:: python
+
+    from dicompylercore.dvh import DVH
+    from dicompylercore.dvh_dataframe import to_dataframe
+
+    curves = {
+        ("sample-a", "roi-1"): DVH([10, 4], [0, 1, 2]),
+        ("sample-b", "roi-1"): DVH([8, 3, 1], [0, 0.5, 1.5, 3]),
+    }
+    frame = to_dataframe(curves)
+    frame.to_csv("dvh.csv")
+
+The example uses synthetic data. The three index levels distinguish sample,
+structure and original bin position; both original bin boundaries, counts,
+units and DVH type are retained. Different bin grids do not create missing
+rows through alignment. No interpolation, normalization, unit conversion
+or clinical validation is performed. The export does not include every DVH
+attribute and is not intended as a complete serialization of a DVH object.
+Use de-identified identifiers for research exports. CSV readers may infer
+types; specify identifier types and appropriate numeric parsing if needed.
+
+CSV is not a typed serialization format. In particular, automatic numeric
+inference can round large integers in columns containing fractional values.
+For ordinary finite integer and binary64 values, use explicit per-cell
+parsing instead of column-wide inference:
+
+.. code-block:: python
+
+    import pandas as pd
+
+    def parse_number(value):
+        try:
+            return int(value)
+        except ValueError:
+            return float(value)
+
+    frame = pd.read_csv(
+        "dvh.csv",
+        dtype={"sample_id": str, "structure_id": str,
+               "bin_left": str, "bin_right": str, "count": str},
+        keep_default_na=False,
+        index_col=["sample_id", "structure_id", "bin_index"],
+    )
+    for column in ("bin_left", "bin_right", "count"):
+        frame[column] = pd.Series(
+            [parse_number(value) for value in frame[column]],
+            index=frame.index, dtype=object,
+        )
+
+This preserves integer and binary64 scalar values but does not reconstruct
+original NumPy dtypes, extended precision, or all DVH attributes. Missing
+values and non-finite numbers require an explicit application-specific
+storage policy. For exact typed round trips, retain the original arrays.

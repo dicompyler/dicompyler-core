@@ -29,3 +29,9 @@ dose module
     :members:
     :undoc-members:
     :show-inheritance:
+
+dvh_dataframe module
+--------------------
+
+.. automodule:: dicompylercore.dvh_dataframe
+    :members:
